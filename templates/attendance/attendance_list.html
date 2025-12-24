@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance - EMS{% endblock %}
+{% block page_title %}Attendance Management{% endblock %}
+{% block page_subtitle %}Track employee attendance records{% endblock %}
+
+{% block header_actions %}
+<div class="btn-toolbar">
+    <div class="btn-group me-2">
+        <a href="{% url 'attendance_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i> Mark Attendance
+        </a>
+        <a href="{% url 'bulk_attendance' %}" class="btn btn-success">
+            <i class="fas fa-users me-2"></i> Bulk Mark
+        </a>
+        <a href="{% url 'mark_today_attendance' %}" class="btn btn-info" 
+           onclick="return confirm('Mark today\'s attendance for all employees?')">
+            <i class="fas fa-calendar-check me-2"></i> Mark Today
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card shadow">
+    <div class="card-body">
+        <!-- Search and Filter -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <form method="get" class="row g-2">
+                    <div class="col-md-3">
+                        <label class="form-label">From Date</label>
+                        <input type="date" name="from_date" class="form-control" 
+                               value="{{ request.GET.from_date }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">To Date</label>
+                        <input type="date" name="to_date" class="form-control" 
+                               value="{{ request.GET.to_date }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Employee</label>
+                        <select name="employee" class="form-select">
+                            <option value="">All Employees</option>
+                            {% for emp in all_employees %}
+                            <option value="{{ emp.id }}" 
+                                    {% if request.GET.employee == emp.id|stringformat:"s" %}selected{% endif %}>
+                                {{ emp.first_name }} {{ emp.last_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="">All Status</option>
+                            {% for status_code, status_name in status_choices %}
+                            <option value="{{ status_code }}" 
+                                    {% if request.GET.status == status_code %}selected{% endif %}>
+                                {{ status_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="d-flex">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="fas fa-filter"></i>
+                            </button>
+                            <a href="{% url 'attendance_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-redo"></i>
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="row mb-4">
+            <div class="col-md-2">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center py-2">
+                        <small>Present</small>
+                        <h4 class="mb-0">{{ summary.present }}</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card bg-danger text-white">
+                    <div class="card-body text-center py-2">
+                        <small>Absent</small>
+                        <h4 class="mb-0">{{ summary.absent }}</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card bg-warning text-white">
+                    <div class="card-body text-center py-2">
+                        <small>Late</small>
+                        <h4 class="mb-0">{{ summary.late }}</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center py-2">
+                        <small>Half Day</small>
+                        <h4 class="mb-0">{{ summary.half_day }}</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card bg-secondary text-white">
+                    <div class="card-body text-center py-2">
+                        <small>Leave</small>
+                        <h4 class="mb-0">{{ summary.leave }}</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center py-2">
+                        <small>Total</small>
+                        <h4 class="mb-0">{{ attendances.count }}</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Table -->
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Date</th>
+                        <th>Employee</th>
+                        <th>Department</th>
+                        <th>Check In</th>
+                        <th>Check Out</th>
+                        <th>Hours</th>
+                        <th>Status</th>
+                        <th>Remarks</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attendance in attendances %}
+                    <tr>
+                        <td>{{ attendance.date|date:"d M Y" }}</td>
+                        <td>
+                            <strong>{{ attendance.employee.first_name }} {{ attendance.employee.last_name }}</strong>
+                        </td>
+                        <td>{{ attendance.employee.dept.name }}</td>
+                        <td>
+                            {% if attendance.check_in %}
+                            {{ attendance.check_in|time:"H:i" }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if attendance.check_out %}
+                            {{ attendance.check_out|time:"H:i" }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if attendance.hours_worked > 0 %}
+                            <span class="badge bg-info">{{ attendance.formatted_hours }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if attendance.status == 'present' %}
+                            <span class="badge bg-success">Present</span>
+                            {% elif attendance.status == 'absent' %}
+                            <span class="badge bg-danger">Absent</span>
+                            {% elif attendance.status == 'late' %}
+                            <span class="badge bg-warning">Late</span>
+                            {% elif attendance.status == 'half_day' %}
+                            <span class="badge bg-info">Half Day</span>
+                            {% elif attendance.status == 'leave' %}
+                            <span class="badge bg-secondary">Leave</span>
+                            {% elif attendance.status == 'holiday' %}
+                            <span class="badge bg-primary">Holiday</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ attendance.remarks|default:"-"|truncatechars:30 }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{% url 'attendance_detail' attendance.id %}" class="btn btn-info" 
+                                   title="View">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'attendance_edit' attendance.id %}" class="btn btn-warning" 
+                                   title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'attendance_delete' attendance.id %}" class="btn btn-danger" 
+                                   title="Delete" onclick="return confirm('Delete this attendance record?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-4">
+                            <div class="text-muted">
+                                <i class="fas fa-calendar-times fa-2x mb-3"></i>
+                                <p>No attendance records found</p>
+                                <a href="{% url 'attendance_create' %}" class="btn btn-primary">
+                                    <i class="fas fa-plus me-2"></i> Mark First Attendance
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                        Previous
+                    </a>
+                </li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active"><a class="page-link" href="#">{{ num }}</a></li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                        Next
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

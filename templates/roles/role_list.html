@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}Roles - EMS{% endblock %}
+{% block page_title %}Role Management{% endblock %}
+{% block page_subtitle %}Manage job roles and positions{% endblock %}
+
+{% block header_actions %}
+<div class="btn-toolbar">
+    <a href="{% url 'role_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i> Add Role
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card shadow">
+    <div class="card-body">
+        <!-- Search -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <form method="get" class="row g-2">
+                    <div class="col-md-8">
+                        <input type="text" name="q" class="form-control" placeholder="Search roles..." 
+                               value="{{ request.GET.q }}">
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Roles Table -->
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Role Name</th>
+                        <th class="text-end">Employees</th>
+                        <th class="text-end">Avg Salary</th>
+                        <th class="text-end">Min Salary</th>
+                        <th class="text-end">Max Salary</th>
+                        <th class="text-end">Total Bonus</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for role in roles %}
+                    <tr>
+                        <td>
+                            <strong>{{ role.name }}</strong>
+                        </td>
+                        <td class="text-end">
+                            <span class="badge bg-primary">{{ role.employee_count }}</span>
+                        </td>
+                        <td class="text-end text-warning">₹{{ role.avg_salary|floatformat:0 }}</td>
+                        <td class="text-end">₹{{ role.min_salary|floatformat:0 }}</td>
+                        <td class="text-end">₹{{ role.max_salary|floatformat:0 }}</td>
+                        <td class="text-end text-success">₹{{ role.total_bonus|floatformat:0 }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{% url 'role_edit' role.id %}" class="btn btn-warning" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'role_delete' role.id %}" class="btn btn-danger" 
+                                   title="Delete" onclick="return confirm('Delete role {{ role.name }}?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4">
+                            <div class="text-muted">
+                                <i class="fas fa-briefcase fa-2x mb-3"></i>
+                                <p>No roles found. Add your first role!</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                {% if roles %}
+                <tfoot class="table-dark">
+                    <tr>
+                        <td><strong>Total</strong></td>
+                        <td class="text-end"><strong>{{ total_employees }}</strong></td>
+                        <td class="text-end"><strong>₹{{ avg_salary|floatformat:0 }}</strong></td>
+                        <td class="text-end"><strong>₹{{ min_salary|floatformat:0 }}</strong></td>
+                        <td class="text-end"><strong>₹{{ max_salary|floatformat:0 }}</strong></td>
+                        <td class="text-end"><strong>₹{{ total_bonus|floatformat:0 }}</strong></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+                {% endif %}
+            </table>
+        </div>
+
+        <!-- Role Distribution by Department -->
+        {% if roles_by_department %}
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fas fa-chart-pie me-2"></i> Role Distribution by Department</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for dept in roles_by_department %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-header py-2">
+                                        <h6 class="mb-0">{{ dept.name }}</h6>
+                                        <small class="text-muted">{{ dept.location }}</small>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Role</th>
+                                                        <th class="text-end">Count</th>
+                                                        <th class="text-end">Avg Salary</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for role in dept.roles %}
+                                                    <tr>
+                                                        <td>{{ role.name }}</td>
+                                                        <td class="text-end">{{ role.count }}</td>
+                                                        <td class="text-end">₹{{ role.avg_salary|floatformat:0 }}</td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

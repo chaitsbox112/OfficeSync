@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.id %}Edit{% else %}Add{% endif %} Attendance - EMS{% endblock %}
+{% block page_title %}{% if form.instance.id %}Edit Attendance{% else %}Mark Attendance{% endif %}{% endblock %}
+{% block page_subtitle %}{% if form.instance.id %}Update attendance record{% else %}Record employee attendance{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Attendance Information</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.employee.id_for_label }}" class="form-label">
+                                <i class="fas fa-user me-1"></i> Employee *
+                            </label>
+                            {{ form.employee }}
+                            {% if form.employee.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.employee.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.date.id_for_label }}" class="form-label">
+                                <i class="fas fa-calendar me-1"></i> Date *
+                            </label>
+                            {{ form.date }}
+                            {% if form.date.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.date.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="{{ form.check_in.id_for_label }}" class="form-label">
+                                <i class="fas fa-sign-in-alt me-1"></i> Check In
+                            </label>
+                            {{ form.check_in }}
+                            {% if form.check_in.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.check_in.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label for="{{ form.check_out.id_for_label }}" class="form-label">
+                                <i class="fas fa-sign-out-alt me-1"></i> Check Out
+                            </label>
+                            {{ form.check_out }}
+                            {% if form.check_out.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.check_out.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">
+                                <i class="fas fa-clock me-1"></i> Status *
+                            </label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.status.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.remarks.id_for_label }}" class="form-label">
+                            <i class="fas fa-comment me-1"></i> Remarks
+                        </label>
+                        {{ form.remarks }}
+                        {% if form.remarks.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.remarks.errors.0 }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mt-4 d-flex justify-content-between">
+                        <div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i> {% if form.instance.id %}Update{% else %}Save{% endif %} Attendance
+                            </button>
+                            <a href="{% url 'attendance_list' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                        {% if form.instance.id %}
+                        <a href="{% url 'attendance_delete' form.instance.id %}" class="btn btn-danger" 
+                           onclick="return confirm('Delete this attendance record?')">
+                            <i class="fas fa-trash me-2"></i> Delete
+                        </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set default date to today if not editing
+    const dateField = document.getElementById('{{ form.date.id_for_label }}');
+    if (dateField && !dateField.value) {
+        const today = new Date().toISOString().split('T')[0];
+        dateField.value = today;
+    }
+    
+    // Auto-calculate hours when check-in/check-out changes
+    const checkInField = document.getElementById('{{ form.check_in.id_for_label }}');
+    const checkOutField = document.getElementById('{{ form.check_out.id_for_label }}');
+    
+    function calculateHours() {
+        if (checkInField.value && checkOutField.value) {
+            // Simple calculation (you can enhance this)
+            const checkIn = new Date(`2000-01-01T${checkInField.value}`);
+            const checkOut = new Date(`2000-01-01T${checkOutField.value}`);
+            
+            if (checkOut > checkIn) {
+                const diffMs = checkOut - checkIn;
+                const diffHrs = diffMs / (1000 * 60 * 60);
+                // Show hours worked (optional)
+                console.log(`Hours worked: ${diffHrs.toFixed(2)}`);
+            }
+        }
+    }
+    
+    if (checkInField && checkOutField) {
+        checkInField.addEventListener('change', calculateHours);
+        checkOutField.addEventListener('change', calculateHours);
+    }
+});
+</script>
+{% endblock %}

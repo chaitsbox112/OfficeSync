@@ -1,0 +1,374 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - EMS{% endblock %}
+{% block page_title %}Analytics & Reports{% endblock %}
+{% block page_subtitle %}Detailed insights and analytics{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Report Cards -->
+    <div class="col-md-3 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Total Employees
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total_employees }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-users fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Total Salary
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">₹{{ stats.total_salary|floatformat:0 }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-rupee-sign fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Total Bonus
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">₹{{ stats.total_bonus|floatformat:0 }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-gift fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Avg Salary
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">₹{{ stats.avg_salary|floatformat:0 }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Department Salary Distribution -->
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Salary Distribution by Department</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-bar">
+                    <canvas id="salaryChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Distribution -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Employee Distribution</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-pie">
+                    <canvas id="employeeDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Top Departments by Salary -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Top Departments by Total Salary</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Department</th>
+                                <th class="text-end">Employees</th>
+                                <th class="text-end">Total Salary</th>
+                                <th class="text-end">Avg Salary</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for dept in top_departments %}
+                            <tr>
+                                <td>{{ dept.name }}</td>
+                                <td class="text-end">{{ dept.employee_count }}</td>
+                                <td class="text-end text-success">₹{{ dept.total_salary|floatformat:0 }}</td>
+                                <td class="text-end text-warning">₹{{ dept.avg_salary|floatformat:0 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Roles by Salary -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Top Roles by Average Salary</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Role</th>
+                                <th class="text-end">Employees</th>
+                                <th class="text-end">Avg Salary</th>
+                                <th class="text-end">Max Salary</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for role in top_roles %}
+                            <tr>
+                                <td>{{ role.name }}</td>
+                                <td class="text-end">{{ role.employee_count }}</td>
+                                <td class="text-end text-warning">₹{{ role.avg_salary|floatformat:0 }}</td>
+                                <td class="text-end text-success">₹{{ role.max_salary|floatformat:0 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Salary Range Distribution -->
+    <div class="col-lg-12 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Salary Range Distribution</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for range in salary_ranges %}
+                    <div class="col-md-3 mb-3">
+                        <div class="card border-left-{% if range.color %}{{ range.color }}{% else %}secondary{% endif %} shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-{% if range.color %}{{ range.color }}{% else %}secondary{% endif %} text-uppercase mb-1">
+                                            {{ range.label }}
+                                        </div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ range.count }} employees</div>
+                                        <div class="mt-2">
+                                            <small class="text-muted">₹{{ range.min|floatformat:0 }} - ₹{{ range.max|floatformat:0 }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-user fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Hiring Trend -->
+    <div class="col-lg-12 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Hiring Trend (Last 12 Months)</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-line">
+                    <canvas id="hiringTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Options -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Export Reports</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'export_employee_report' %}" class="btn btn-primary w-100">
+                            <i class="fas fa-file-export me-2"></i> Export Employee Report
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'export_department_report' %}" class="btn btn-success w-100">
+                            <i class="fas fa-file-export me-2"></i> Export Department Report
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'export_salary_report' %}" class="btn btn-warning w-100">
+                            <i class="fas fa-file-export me-2"></i> Export Salary Report
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <button onclick="window.print()" class="btn btn-info w-100">
+                            <i class="fas fa-print me-2"></i> Print Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Salary Distribution Chart
+const salaryCtx = document.getElementById('salaryChart').getContext('2d');
+const salaryChart = new Chart(salaryCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ salary_labels|safe }},
+        datasets: [{
+            label: 'Total Salary (₹)',
+            data: {{ salary_data|safe }},
+            backgroundColor: 'rgba(54, 162, 235, 0.7)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return '₹' + value;
+                    }
+                }
+            }
+        },
+        plugins: {
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return 'Salary: ₹' + context.raw.toLocaleString();
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Employee Distribution Chart
+const distCtx = document.getElementById('employeeDistributionChart').getContext('2d');
+const distChart = new Chart(distCtx, {
+    type: 'pie',
+    data: {
+        labels: {{ dist_labels|safe }},
+        datasets: [{
+            data: {{ dist_data|safe }},
+            backgroundColor: [
+                'rgba(54, 162, 235, 0.7)',
+                'rgba(255, 99, 132, 0.7)',
+                'rgba(255, 206, 86, 0.7)',
+                'rgba(75, 192, 192, 0.7)',
+                'rgba(153, 102, 255, 0.7)'
+            ],
+            borderColor: [
+                'rgba(54, 162, 235, 1)',
+                'rgba(255, 99, 132, 1)',
+                'rgba(255, 206, 86, 1)',
+                'rgba(75, 192, 192, 1)',
+                'rgba(153, 102, 255, 1)'
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+            }
+        }
+    }
+});
+
+// Hiring Trend Chart
+const trendCtx = document.getElementById('hiringTrendChart').getContext('2d');
+const trendChart = new Chart(trendCtx, {
+    type: 'line',
+    data: {
+        labels: {{ trend_labels|safe }},
+        datasets: [{
+            label: 'Employees Hired',
+            data: {{ trend_data|safe }},
+            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+            borderColor: 'rgba(75, 192, 192, 1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

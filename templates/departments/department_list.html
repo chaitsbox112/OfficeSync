@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Departments - EMS{% endblock %}
+{% block page_title %}Department Management{% endblock %}
+{% block page_subtitle %}Manage all departments and their locations{% endblock %}
+
+{% block header_actions %}
+<div class="btn-toolbar">
+    <a href="{% url 'department_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i> Add Department
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card shadow">
+    <div class="card-body">
+        <!-- Search -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <form method="get" class="row g-2">
+                    <div class="col-md-8">
+                        <input type="text" name="q" class="form-control" placeholder="Search departments..." 
+                               value="{{ request.GET.q }}">
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Department Cards -->
+        <div class="row">
+            {% for department in departments %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">{{ department.name }}</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <p class="text-muted mb-1">
+                                <i class="fas fa-map-marker-alt me-2"></i> Location
+                            </p>
+                            <p class="mb-0">{{ department.location }}</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <p class="text-muted mb-1">
+                                <i class="fas fa-users me-2"></i> Employees
+                            </p>
+                            <h4 class="text-primary">{{ department.employee_count }}</h4>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <p class="text-muted mb-1">
+                                <i class="fas fa-rupee-sign me-2"></i> Salary Stats
+                            </p>
+                            <div class="row">
+                                <div class="col-6">
+                                    <small class="text-muted">Total Salary</small>
+                                    <p class="mb-0 text-success">₹{{ department.total_salary|floatformat:0 }}</p>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Avg Salary</small>
+                                    <p class="mb-0 text-warning">₹{{ department.avg_salary|floatformat:0 }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if department.top_roles %}
+                        <div class="mb-3">
+                            <p class="text-muted mb-1">
+                                <i class="fas fa-briefcase me-2"></i> Top Roles
+                            </p>
+                            <div>
+                                {% for role in department.top_roles %}
+                                <span class="badge bg-secondary mb-1">{{ role.name }} ({{ role.count }})</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <div class="btn-group w-100" role="group">
+                            <a href="{% url 'department_edit' department.id %}" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="{% url 'department_delete' department.id %}" class="btn btn-sm btn-danger" 
+                               onclick="return confirm('Delete department {{ department.name }}? Employees will need reassignment.')">
+                                <i class="fas fa-trash"></i> Delete
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-building fa-3x text-muted mb-3"></i>
+                    <h5>No departments found</h5>
+                    <p class="text-muted">Add your first department to get started</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Department Statistics Table -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fas fa-chart-bar me-2"></i> Department Statistics</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Department</th>
+                                        <th class="text-end">Employees</th>
+                                        <th class="text-end">Total Salary</th>
+                                        <th class="text-end">Avg Salary</th>
+                                        <th class="text-end">Min Salary</th>
+                                        <th class="text-end">Max Salary</th>
+                                        <th class="text-end">Total Bonus</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for dept in department_stats %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ dept.name }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ dept.location }}</small>
+                                        </td>
+                                        <td class="text-end">{{ dept.employee_count }}</td>
+                                        <td class="text-end text-success">₹{{ dept.total_salary|floatformat:0 }}</td>
+                                        <td class="text-end text-warning">₹{{ dept.avg_salary|floatformat:0 }}</td>
+                                        <td class="text-end">₹{{ dept.min_salary|floatformat:0 }}</td>
+                                        <td class="text-end">₹{{ dept.max_salary|floatformat:0 }}</td>
+                                        <td class="text-end text-success">₹{{ dept.total_bonus|floatformat:0 }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% if department_stats %}
+                                    <tr class="table-dark">
+                                        <td><strong>Total</strong></td>
+                                        <td class="text-end"><strong>{{ total_employees }}</strong></td>
+                                        <td class="text-end"><strong>₹{{ total_salary|floatformat:0 }}</strong></td>
+                                        <td class="text-end"><strong>₹{{ avg_salary|floatformat:0 }}</strong></td>
+                                        <td class="text-end"><strong>₹{{ min_salary|floatformat:0 }}</strong></td>
+                                        <td class="text-end"><strong>₹{{ max_salary|floatformat:0 }}</strong></td>
+                                        <td class="text-end"><strong>₹{{ total_bonus|floatformat:0 }}</strong></td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

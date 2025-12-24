@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ employee.first_name }} {{ employee.last_name }} - EMS{% endblock %}
+{% block page_title %}Employee Details{% endblock %}
+{% block page_subtitle %}Complete information about the employee{% endblock %}
+
+{% block header_actions %}
+<div class="btn-toolbar">
+    <a href="{% url 'employee_edit' employee.id %}" class="btn btn-warning me-2">
+        <i class="fas fa-edit me-2"></i> Edit
+    </a>
+    <a href="{% url 'employee_delete' employee.id %}" class="btn btn-danger" 
+       onclick="return confirm('Delete employee {{ employee.first_name }} {{ employee.last_name }}?')">
+        <i class="fas fa-trash me-2"></i> Delete
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Employee Profile Card -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow">
+            <div class="card-body text-center">
+                <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" 
+                     style="width: 120px; height: 120px; font-size: 2.5rem;">
+                    {{ employee.first_name|first }}{{ employee.last_name|first }}
+                </div>
+                
+                <h4>{{ employee.first_name }} {{ employee.last_name }}</h4>
+                <p class="text-muted">{{ employee.role.name }}</p>
+                
+                <div class="mt-4">
+                    <p class="mb-2">
+                        <i class="fas fa-building me-2"></i>
+                        {{ employee.dept.name }}
+                    </p>
+                    {% if employee.phone %}
+                    <p class="mb-2">
+                        <i class="fas fa-phone me-2"></i>
+                        {{ employee.phone }}
+                    </p>
+                    {% endif %}
+                    <p class="mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        Hired: {{ employee.hire_date|date:"d M Y" }}
+                    </p>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h5 class="text-primary">₹{{ employee.salary }}</h5>
+                        <small class="text-muted">Salary</small>
+                    </div>
+                    <div class="col-6">
+                        <h5 class="text-success">₹{{ employee.bonus }}</h5>
+                        <small class="text-muted">Bonus</small>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <h6 class="text-primary">Total Compensation</h6>
+                    <h3 class="text-success">₹{{ employee.total_compensation }}</h3>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Timeline -->
+        <div class="card shadow mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-history me-2"></i> Timeline</h6>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-success"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-0">Hired</h6>
+                            <small class="text-muted">{{ employee.hire_date|date:"d M Y" }}</small>
+                            <p class="mt-1 mb-0">Joined as {{ employee.role.name }}</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-info"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-0">Record Created</h6>
+                            <small class="text-muted">{{ employee.created_at|date:"d M Y H:i" }}</small>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-warning"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-0">Last Updated</h6>
+                            <small class="text-muted">{{ employee.updated_at|date:"d M Y H:i" }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Details -->
+    <div class="col-md-8">
+        <!-- Professional Information -->
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-briefcase me-2"></i> Professional Information</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Employee ID:</th>
+                                <td>EMP{{ employee.id|stringformat:"04d" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Department:</th>
+                                <td>
+                                    <span class="badge bg-info">{{ employee.dept.name }}</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Location:</th>
+                                <td>{{ employee.dept.location }}</td>
+                            </tr>
+                            <tr>
+                                <th>Employment Duration:</th>
+                                <td>{{ employee.employment_duration }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Role:</th>
+                                <td>
+                                    <span class="badge bg-secondary">{{ employee.role.name }}</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Base Salary:</th>
+                                <td class="text-success">₹{{ employee.salary }}</td>
+                            </tr>
+                            <tr>
+                                <th>Bonus:</th>
+                                <td class="text-success">₹{{ employee.bonus }}</td>
+                            </tr>
+                            <tr>
+                                <th>Total Compensation:</th>
+                                <td class="text-success"><strong>₹{{ employee.total_compensation }}</strong></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Salary Analysis -->
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-chart-line me-2"></i> Salary Analysis</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5 class="text-primary">₹{{ employee.salary }}</h5>
+                                <small class="text-muted">Base Salary</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5 class="text-success">₹{{ employee.bonus }}</h5>
+                                <small class="text-muted">Bonus Amount</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5 class="text-warning">₹{{ employee.total_compensation }}</h5>
+                                <small class="text-muted">Total Compensation</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% with avg_dept_salary=employee.dept.avg_salary %}
+                {% if avg_dept_salary %}
+                <div class="mt-4">
+                    <h6>Department Comparison</h6>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             style="width: {% widthratio employee.salary avg_dept_salary 100 %}%">
+                            Employee: ₹{{ employee.salary }}
+                        </div>
+                        <div class="progress-bar bg-info" role="progressbar" 
+                             style="width: {% widthratio avg_dept_salary employee.salary 100 %}%">
+                            Avg Dept: ₹{{ avg_dept_salary|floatformat:0 }}
+                        </div>
+                    </div>
+                    <small class="text-muted mt-2 d-block">
+                        This employee's salary is {% if employee.salary > avg_dept_salary %}above{% else %}below{% endif %} 
+                        the department average (₹{{ avg_dept_salary|floatformat:0 }})
+                    </small>
+                </div>
+                {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+
+        <!-- Department Colleagues -->
+        <div class="card shadow">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-users me-2"></i> Department Colleagues</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Role</th>
+                                <th class="text-end">Salary</th>
+                                <th class="text-end">Bonus</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for colleague in department_colleagues %}
+                            <tr {% if colleague.id == employee.id %}class="table-primary"{% endif %}>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-2" 
+                                             style="width: 30px; height: 30px; font-size: 0.8rem;">
+                                            {{ colleague.first_name|first }}{{ colleague.last_name|first }}
+                                        </div>
+                                        <div>
+                                            {{ colleague.first_name }} {{ colleague.last_name }}
+                                            {% if colleague.id == employee.id %}
+                                            <span class="badge bg-primary ms-1">You</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ colleague.role.name }}</td>
+                                <td class="text-end">₹{{ colleague.salary }}</td>
+                                <td class="text-end">₹{{ colleague.bonus }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center">No other employees in this department</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: #e9ecef;
+}
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+.timeline-marker {
+    position: absolute;
+    left: -30px;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid white;
+}
+.timeline-content {
+    padding-left: 10px;
+}
+</style>
+{% endblock %}
